@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 import faiss
+import numpy as np
 from sentence_transformers import SentenceTransformer
 
 from indexing.load_documents import load_documents
@@ -13,9 +14,13 @@ from indexing.chunk_documents import (
 
 
 MODEL_NAME = "dicta-il/neodictabert-bilingual-embed"
+MODEL_REVISION = "1da86250a8021a7f7c3e427defbd9604fdb16c25"
+
+CHUNK_SIZE = 1200
+CHUNK_OVERLAP = 150
 
 
-def prepare_chunks(documents_dir: str, tokenizer) -> list[dict]:
+def prepare_chunks(documents_dir: str) -> list[dict]:
     """Load documents and prepare text chunks with metadata."""
 
     documents = load_documents(documents_dir)
@@ -26,10 +31,8 @@ def prepare_chunks(documents_dir: str, tokenizer) -> list[dict]:
 
         chunks = create_chunks(
             paragraphs=paragraphs,
-            tokenizer=tokenizer,
-            target_size=350,
-            max_size=450,
-            overlap_tokens=50,
+            chunk_size=CHUNK_SIZE,
+            overlap=CHUNK_OVERLAP,
         )
 
         for chunk_id, chunk_text in enumerate(chunks):
@@ -55,30 +58,39 @@ def build_index(
 
     model = SentenceTransformer(
         MODEL_NAME,
+        revision=MODEL_REVISION,
         trust_remote_code=True,
+        device="cpu",
     )
 
     print("Preparing document chunks...")
 
-    chunks = prepare_chunks(documents_dir, model.tokenizer)
+    chunks = prepare_chunks(documents_dir)
 
     if not chunks:
         raise ValueError("No document chunks were generated.")
 
     print(f"Prepared {len(chunks)} chunks.")
 
-    print("Generating embeddings...")
-
     texts = [chunk["content"] for chunk in chunks]
+
+    print("Generating embeddings...")
 
     embeddings = model.encode_document(
         texts,
+        batch_size=16,
         convert_to_numpy=True,
         normalize_embeddings=True,
         show_progress_bar=True,
     )
 
-    embeddings = embeddings.astype("float32")
+    embeddings = np.asarray(embeddings, dtype=np.float32)
+
+    if embeddings.ndim != 2:
+        raise ValueError("Expected embeddings to be a 2D array.")
+
+    if not np.isfinite(embeddings).all():
+        raise ValueError("Embeddings contain invalid numeric values.")
 
     print("Building FAISS index...")
 
@@ -93,16 +105,22 @@ def build_index(
     index_path = output_path / "index.faiss"
     metadata_path = output_path / "metadata.json"
 
-    print("Saving index and metadata...")
-
-    faiss.write_index(index, str(index_path))
-
     metadata = {
         "embedding_model": MODEL_NAME,
+        "embedding_revision": MODEL_REVISION,
         "embedding_dimension": dimension,
+        "similarity_metric": "cosine_ip_normalized",
+        "chunking": {
+            "chunk_size": CHUNK_SIZE,
+            "overlap": CHUNK_OVERLAP,
+        },
         "total_chunks": len(chunks),
         "chunks": chunks,
     }
+
+    print("Saving index and metadata...")
+
+    faiss.write_index(index, str(index_path))
 
     with metadata_path.open("w", encoding="utf-8") as file:
         json.dump(metadata, file, ensure_ascii=False, indent=2)
