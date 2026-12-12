@@ -61,11 +61,8 @@ class AnswerGenerator:
         if not question.strip():
             raise ValueError("Question cannot be empty.")
 
-        expected_language = detect_language(question)
+        language_code = detect_language(question)
 
-        language_name = (
-            "en" if expected_language == "en" else "he"
-        )
         valid_passages = []
 
         for passage in passages:
@@ -97,10 +94,12 @@ class AnswerGenerator:
         prompt = f"""
 IMPORTANT LANGUAGE REQUIREMENT:
 
-The customer's question is written in {language_name}.
+Required response language code: {language_code}
+
 - en means English.
 - he means Hebrew.
-Your answer MUST be written entirely in {language_name},
+
+Your answer MUST be written entirely in the required language,
 regardless of the language used in the reference passages.
 
 Translate the relevant facts from the reference passages
@@ -139,7 +138,7 @@ Customer question:
                 answerable=False,
             )
 
-        if not matches_language(result.answer, expected_language):
+        if not matches_language(result.answer, language_code):
             return GeneratedAnswer(
                 answer=abstention_text(question),
                 answerable=False,
