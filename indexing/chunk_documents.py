@@ -1,194 +1,166 @@
 import re
 
-def split_into_paragraphs(text: str) -> list[str]:
-    """Split document text while preserving Markdown heading context."""
+HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
+BOUNDARY_RE = re.compile(r"[.!?׃؟][\]}'\"»”’)]*\s+|\n+")
 
-    sections = text.split("\n\n")
 
-    paragraphs = []
-    current_heading = ""
+def split_into_paragraphs(text: str) -> list[tuple[str, str]]:
+    """Extract paragraphs together with their Markdown heading context."""
 
-    for section in sections:
-        section = section.strip()
+    heading_stack = []
+    current_section = ""
+    current_lines = []
+    blocks = []
 
-        if not section:
-            continue
+    def flush():
+        nonlocal current_lines
 
-        if section.startswith("#"):
-            current_heading = section
-            continue
+        content = "\n".join(current_lines).strip()
 
-        if current_heading:
-            paragraph = f"{current_heading}\n{section}"
+        if content:
+            blocks.append((current_section, content))
+
+        current_lines = []
+
+    for line in text.splitlines():
+        match = HEADING_RE.match(line)
+
+        if match:
+            flush()
+
+            level = len(match.group(1))
+            heading = match.group(2).strip()
+
+            while heading_stack and heading_stack[-1][0] >= level:
+                heading_stack.pop()
+
+            heading_stack.append((level, heading))
+
+            current_section = " > ".join(
+                item[1] for item in heading_stack
+            )
+
+            current_lines = [line]
+
+        elif not line.strip():
+            flush()
+
         else:
-            paragraph = section
+            current_lines.append(line)
 
-        paragraphs.append(paragraph)
+    flush()
 
-    return paragraphs
-
-
-def count_tokens(text: str, tokenizer) -> int:
-    """Count tokens using the model's tokenizer."""
-
-    return len(tokenizer.encode(text))
+    return blocks
 
 
 def split_oversized_paragraph(
     text: str,
-    tokenizer,
-    max_tokens: int = 450,
+    max_chars: int,
 ) -> list[str]:
-    """Split long paragraphs while preserving their original text."""
+    """Split long text at natural boundaries whenever possible."""
 
-    if count_tokens(text, tokenizer) <= max_tokens:
-        return [text]
-
-    special_tokens = tokenizer.num_special_tokens_to_add(pair=False)
-    token_limit = max_tokens - special_tokens
-
+    remaining = text.strip()
     pieces = []
-    remaining_text = text
 
-    while count_tokens(remaining_text, tokenizer) > max_tokens:
+    while len(remaining) > max_chars:
+        window = remaining[:max_chars]
+        lower_bound = int(max_chars * 0.60)
 
-        result = tokenizer(
-            remaining_text,
-            add_special_tokens=False,
-            return_offsets_mapping=True,
-        )
-
-        offsets = result["offset_mapping"]
-        character_end = offsets[token_limit - 1][1]
-
-        candidate = remaining_text[:character_end]
-
-        boundaries = list(
-            re.finditer(r"[.!?؟]\s+", candidate)
-        )
+        boundaries = [
+            match.end()
+            for match in BOUNDARY_RE.finditer(window)
+            if match.end() >= lower_bound
+        ]
 
         if boundaries:
-            split_position = boundaries[-1].end()
+            cutoff = boundaries[-1]
         else:
-            split_position = character_end
+            cutoff = window.rfind(" ", lower_bound)
 
-        if split_position <= 0:
-            raise ValueError("Unable to split paragraph safely.")
+        if cutoff <= 0:
+            cutoff = max_chars
 
-        piece = remaining_text[:split_position]
-        pieces.append(piece)
+        pieces.append(remaining[:cutoff].strip())
+        remaining = remaining[cutoff:].strip()
 
-        remaining_text = remaining_text[split_position:]
-
-    if remaining_text:
-        pieces.append(remaining_text)
+    if remaining:
+        pieces.append(remaining)
 
     return pieces
 
 
-def create_chunks(
-    paragraphs: list[str],
-    tokenizer,
-    target_size: int = 350,
-    max_size: int = 450,
-    overlap_tokens: int = 50,
-) -> list[str]:
-    """Create chunks with overlap while respecting token limits."""
+def get_overlap_text(text: str, overlap: int) -> str:
+    """Extract a trailing phrase without cutting it arbitrarily."""
 
-    if target_size + overlap_tokens > max_size:
-        raise ValueError(
-            "Target size plus overlap cannot exceed maximum size."
-        )
-
-    base_chunks = []
-    current_chunk = ""
-
-    # First, create chunks without overlap.
-    for paragraph in paragraphs:
-
-        smaller_pieces = split_oversized_paragraph(
-            paragraph,
-            tokenizer,
-            max_tokens=target_size,
-        )
-
-        for piece in smaller_pieces:
-
-            if not current_chunk:
-                current_chunk = piece
-                continue
-
-            candidate = current_chunk + "\n\n" + piece
-
-            if count_tokens(candidate, tokenizer) <= target_size:
-                current_chunk = candidate
-            else:
-                base_chunks.append(current_chunk)
-                current_chunk = piece
-
-    if current_chunk:
-        base_chunks.append(current_chunk)
-
-    # Then, add overlap from the previous base chunk.
-    final_chunks = []
-
-    for index, chunk in enumerate(base_chunks):
-
-        if index == 0:
-            final_chunks.append(chunk)
-            continue
-
-        current_overlap_size = overlap_tokens
-
-        overlap = get_overlap_text(
-            base_chunks[index - 1],
-            tokenizer,
-            current_overlap_size,
-        )
-
-        final_chunk = overlap + "\n\n" + chunk
-
-        while count_tokens(final_chunk, tokenizer) > max_size:
-
-            current_overlap_size -= 5
-
-            if current_overlap_size <= 0:
-                raise ValueError(
-                    "Unable to fit chunk within maximum size."
-                )
-
-            overlap = get_overlap_text(
-                base_chunks[index - 1],
-                tokenizer,
-                current_overlap_size,
-            )
-
-            final_chunk = overlap + "\n\n" + chunk
-
-        final_chunks.append(final_chunk)
-
-    return final_chunks
-
-def get_overlap_text(
-    text: str,
-    tokenizer,
-    overlap_tokens: int = 50,
-) -> str:
-    """Extract the final tokens of a chunk using original text offsets."""
-
-    result = tokenizer(
-        text,
-        add_special_tokens=False,
-        return_offsets_mapping=True,
-    )
-
-    offsets = result["offset_mapping"]
-
-    if not offsets:
+    if overlap <= 0:
         return ""
 
-    start_position = offsets[
-        max(0, len(offsets) - overlap_tokens)
-    ][0]
+    suffix = text[-overlap:]
+    boundaries = list(BOUNDARY_RE.finditer(suffix))
 
-    return text[start_position:]
+    if boundaries:
+        return suffix[boundaries[0].end():].strip()
+
+    if " " in suffix:
+        return suffix[suffix.find(" ") + 1:].strip()
+
+    return ""
+
+
+def create_chunks(
+    paragraphs: list[tuple[str, str]],
+    chunk_size: int = 1200,
+    overlap: int = 150,
+) -> list[str]:
+    """Create heading-aware chunks with controlled overlap."""
+
+    if chunk_size < 200:
+        raise ValueError("Chunk size must be at least 200 characters.")
+
+    if overlap < 0 or overlap >= chunk_size:
+        raise ValueError("Overlap must be smaller than chunk size.")
+
+    atoms = []
+
+    for section, paragraph in paragraphs:
+        prefix = f"{section}\n\n" if section else ""
+
+        available_size = chunk_size - len(prefix)
+
+        if available_size <= 0:
+            raise ValueError("Heading context exceeds chunk size.")
+
+        pieces = split_oversized_paragraph(
+            paragraph,
+            available_size,
+        )
+
+        for piece in pieces:
+            atom = prefix + piece if prefix else piece
+            atoms.append(atom)
+
+    chunks = []
+    current = ""
+
+    for atom in atoms:
+        separator = "\n\n" if current else ""
+        candidate = current + separator + atom
+
+        if current and len(candidate) > chunk_size:
+            previous = current
+            chunks.append(previous.strip())
+
+            carry = get_overlap_text(previous, overlap)
+
+            if carry and len(carry) + 2 + len(atom) <= chunk_size:
+                current = carry + "\n\n" + atom
+            else:
+                current = atom
+
+        else:
+            current = candidate
+
+    if current.strip():
+        chunks.append(current.strip())
+
+    return chunks
