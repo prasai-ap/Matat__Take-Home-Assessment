@@ -1,7 +1,7 @@
-
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -9,6 +9,9 @@ from pathlib import Path
 # Ensure the project root is available when this script is executed directly.
 ROOT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT_DIR))
+
+# Ensure relative paths (e.g. vector_store/) resolve from project root.
+os.chdir(ROOT_DIR)
 
 from app.rag import RAGService
 from app.language import matches_language
