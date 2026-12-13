@@ -6,7 +6,7 @@ A bilingual, retrieval-augmented customer-support assistant built with Python an
 
 ### Requirements
 
-- Python 3.13
+- Python 3.10 or newer
 - Git
 - A Gemini API key
 
@@ -15,14 +15,14 @@ A bilingual, retrieval-augmented customer-support assistant built with Python an
 Replace the URL with the public GitHub URL of this repository.
 
 ```powershell
-git clone <HPPS_REPOSITORY_LINK_FROM_CODE>
+git clone <HTPPS_REPOSITORY_LINK_FROM_CODE>
 cd Matat_Take Home Assessment
 ```
 
 ### Create the environment and install dependencies
 
 ```powershell
-python -3.13 -m venv .venv
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
