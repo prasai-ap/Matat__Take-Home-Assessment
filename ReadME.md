@@ -6,7 +6,7 @@ A bilingual, retrieval-augmented customer-support assistant built with Python an
 
 ### Requirements
 
-- Python 3.10 or newer
+- Python 3.13
 - Git
 - A Gemini API key
 
@@ -16,14 +16,15 @@ Replace the URL with the public GitHub URL of this repository.
 
 ```powershell
 git clone <HTPPS_REPOSITORY_LINK_FROM_CODE>
-cd Matat_Take Home Assessment
+cd Matat__Take Home Assessment
 ```
 
 ### Create the environment and install dependencies
 
 ```powershell
-python -m venv .venv
+py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
@@ -62,6 +63,17 @@ Interactive API documentation is available at `http://127.0.0.1:8000/docs`. Use 
 ```
 
 The response contains the `answer`, `answerable` flag, and up to five `sources`. Each source contains the original document filename and passage text.
+
+## Stretch
+To run the evaluation script to run all questions in questions.json and print score
+open new terminal then
+
+``` powershell
+    cd Matat__Take Home Assessment
+    .\.venv\Scripts\Activate.ps1
+    cd Scripts
+    python evaluate.py
+```
 
 ## 2. Design
 
