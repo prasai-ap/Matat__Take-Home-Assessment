@@ -133,9 +133,7 @@ All six tests passed for answerability and source-document checks.
 ## 4. Decision log
 
 - **Embedding model - Bilingual Retrieval** I chose dicta-il/neodictabert-bilingual-embed because it is developed by DICTA (Israel Center for Text Analysis) and is based on NeoDictaBERT-bilingual, which supports both Hebrew and English. The embedding model is fine-tuned for semantic retrieval, making it suitable for a task where customer questions and supporting documents may use different languages.
-
 Another reason for choosing this model was the ability to pin a specific model revision in the implementation. I used a fixed revision so that the same model version is used during indexing and query-time retrieval, maintaining consistency between document and query embeddings.
-
 During testing, English questions successfully retrieved relevant information from Hebrew documents, and Hebrew questions also retrieved relevant English passages.
 
 - **Vector store - FAISS** I chose FAISS because the knowledge base contains only 12 documents, so a lightweight local vector index was sufficient without introducing an external vector database. I also wanted the application to run on a normal laptop without requiring a GPU. Therefore, I used the CPU version of FAISS (`faiss-cpu`). It allows the application to build, save, load, and search the vector index locally. Document metadata, including source filenames and chunk information, is maintained separately in `metadata.json` and mapped back to the retrieved vectors. This keeps the implementation lightweight and makes it easy to trace retrieved passages to their original documents.
