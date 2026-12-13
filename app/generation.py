@@ -13,6 +13,13 @@ class GeneratedAnswer(BaseModel):
     answerable: bool = Field(
         description="True only when the retrieved passages directly support the answer."
     )
+    source_ids: list[int] = Field(
+        description=(
+            "1-based passage numbers that directly support the answer. "
+            "Return an empty list when answerable is false. "
+            "Include only passages actually used as evidence."
+        )
+    )
 
 
 SYSTEM_INSTRUCTION = """
@@ -34,6 +41,15 @@ STRICT RULES:
 7. Do not invent prices, policies, dates, or other details.
 8. Do not include document names or source citations in the answer.
    Sources will be returned separately by the application.
+9. Each retrieved passage has a numbered identifier, such as [Passage 1].
+10. Return source_ids containing the numbers of passages that directly
+    support your answer.
+11. Include only relevant supporting passages, not merely related passages.
+12. Return an empty source_ids list when answerable is false.
+13. Return no more than 5 source IDs.
+14. Preserve important conditions, time references, starting points,
+    thresholds, quantities, and membership restrictions from the
+    reference passages. Do not omit details necessary for a complete answer.
 """
 
 
@@ -84,6 +100,7 @@ class AnswerGenerator:
             return GeneratedAnswer(
                 answer=abstention_text(question),
                 answerable=False,
+                source_ids=[],
             )
 
         references = "\n\n---\n\n".join(
@@ -136,12 +153,14 @@ Customer question:
             return GeneratedAnswer(
                 answer=abstention_text(question),
                 answerable=False,
+                source_ids=[],
             )
 
         if not matches_language(result.answer, language_code):
             return GeneratedAnswer(
                 answer=abstention_text(question),
                 answerable=False,
+                source_ids=[],
             )
 
         return result
