@@ -71,7 +71,7 @@ open new terminal then
 ``` powershell
     cd Matat__Take Home Assessment
     .\.venv\Scripts\Activate.ps1
-    cd Scripts
+    cd scripts
     python evaluate.py
 ```
 
