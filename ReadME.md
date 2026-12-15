@@ -36,7 +36,10 @@ Copy-Item .env.example .env
 
 Edit `.env` and set the variables listed in `.env.example`. At minimum, provide your own `GEMINI_API_KEY` and the Gemini model identifier configured for the project through `GEMINI_MODEL`.
 
-Never commit `.env` or an API key.
+```python
+GEMINI_API_KEY=your_actual_gemini_api_key
+GEMINI_MODEL=gemini-3.5-flash-lite
+```
 
 ### Build the vector index
 
