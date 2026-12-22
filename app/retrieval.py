@@ -65,7 +65,7 @@ class Retriever:
         print(f"Total vectors: {self.index.ntotal}")
         print("Retriever initialized successfully.")
 
-    def retrieve(self, query: str, top_k: int = 5) -> list[dict]:
+    def retrieve(self, query: str, top_k: int) -> list[dict]:
         """Return the most relevant document passages."""
 
         if not query.strip():
