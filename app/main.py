@@ -68,8 +68,26 @@ def ask_question(
 
     except errors.ServerError as error:
         if error.code == 503:
+
+            # Detect whether the question is written in Hebrew.
+            is_hebrew = any(
+                "\u0590" <= char <= "\u05FF"
+                for char in request.question
+            )
+
+            if is_hebrew:
+                message = (
+                    "מצטערים, איננו יכולים ליצור תשובה כרגע. "
+                    "אנא נסו שוב מאוחר יותר."
+                )
+            else:
+                message = (
+                    "Sorry, I cannot generate a response right now. "
+                    "Please try again later."
+                )
+
             return AnswerResponse(
-                answer="Sorry, I cannot generate a response right now. Please try again later.",
+                answer=message,
                 answerable=False,
                 sources=[],
             )
