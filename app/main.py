@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
+from google.genai import errors
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -63,4 +64,17 @@ def ask_question(
         raise HTTPException(
             status_code=400,
             detail=str(error),
+        ) from error
+
+    except errors.ServerError as error:
+        if error.code == 503:
+            return AnswerResponse(
+                answer="Sorry, I cannot generate a response right now. Please try again later.",
+                answerable=False,
+                sources=[],
+            )
+
+        raise HTTPException(
+            status_code=503,
+            detail="The support service is temporarily unavailable. Please try again later.",
         ) from error
