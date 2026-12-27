@@ -3,7 +3,25 @@ document.addEventListener("DOMContentLoaded", () => {
     launcher.id = "tavor-chat-launcher";
     launcher.type = "button";
     launcher.setAttribute("aria-label", "Open customer support chat");
-    launcher.textContent = "✉";
+    launcher.innerHTML = `
+    <svg
+        viewBox="0 0 24 24"
+        width="26"
+        height="26"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+    >
+        <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5
+                 8.4 8.4 0 0 1-4-.99L3 21l1.99-5.5
+                 A8.4 8.4 0 0 1 4 11.5
+                 8.5 8.5 0 0 1 12.5 3h.5
+                 a8.5 8.5 0 0 1 8 8.5Z"/>
+    </svg>
+`;
 
     const chat = document.createElement("section");
     chat.id = "tavor-chat-window";

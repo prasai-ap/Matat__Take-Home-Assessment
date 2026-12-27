@@ -58,6 +58,9 @@ body {
 
 /* Floating chat launcher */
 #tavor-chat-launcher {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     position: fixed;
     right: 26px;
     bottom: 24px;
