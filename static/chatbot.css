@@ -257,3 +257,72 @@ body {
         padding: 100px 22px;
     }
 }
+
+
+/* Welcome greeting */
+.tavor-chat-welcome {
+    padding: 14px;
+    line-height: 1.6;
+}
+
+/* Translation button */
+#tavor-translate {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 6px 12px;
+    border: 1px solid #d5d5d5;
+    border-radius: 20px;
+    background: transparent;
+    color: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+#tavor-translate:hover {
+    background: #f0f0f0;
+}
+
+/* Suggested questions */
+.tavor-suggestions {
+    padding: 10px 14px;
+}
+
+.tavor-suggestions-title {
+    margin-bottom: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #777;
+}
+
+#tavor-suggestion-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tavor-suggestion {
+    padding: 8px 12px;
+    border: 1px solid #d9d9d9;
+    border-radius: 18px;
+    background: white;
+    color: #333;
+    font-size: 12px;
+    cursor: pointer;
+    text-align: start;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.tavor-suggestion:hover {
+    background: #f2f2f2;
+    border-color: #999;
+}
+
+.tavor-suggestion:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#tavor-chat-send:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
