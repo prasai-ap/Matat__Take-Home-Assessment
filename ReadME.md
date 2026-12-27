@@ -77,8 +77,34 @@ open new terminal then
     cd scripts
     python evaluate.py
 ```
+## 2. Chatbot Interface
 
-## 2. Design
+The application includes a lightweight, responsive customer-support chatbot interface served directly through FastAPI.
+
+### Interface Features
+
+- Floating chat launcher positioned at the bottom-right corner.
+- Expandable chat window with open and close controls.
+- Welcome message introducing the Tavor Trail Gear support assistant.
+- Support for English and Hebrew conversations.
+- Automatic right-to-left text direction for Hebrew messages.
+- Dynamic display of user questions and assistant responses.
+- Loading indicator while the assistant processes a question.
+- Error handling for unsuccessful API requests.
+- Responsive layout for desktop and mobile screens.
+- Displays only the assistant's answer, keeping retrieved source documents and passages hidden from the customer-facing interface.
+
+### How It Works
+
+1. The customer opens the chat using the floating launcher.
+2. The customer enters a question in English or Hebrew.
+3. JavaScript sends the question to the FastAPI `/ask` endpoint.
+4. The backend processes the question through the RAG pipeline.
+5. The assistant's answer is returned and displayed in the chat window.
+
+The frontend is built using vanilla HTML, CSS, and JavaScript without an additional frontend framework.
+
+## 3. Design
 
 ### Embedding model
 
@@ -130,7 +156,7 @@ The chunking process works as follows:
 
 This approach preserves document structure and contextual information while producing manageable passages for embedding and retrieval. It also handles English and Hebrew sentence boundaries.
 
-## 3. Results
+## 4. Results
 
 The six supplied questions were sent to the FastAPI `/ask` endpoint using `python .\test_api.py`.
 
@@ -145,7 +171,7 @@ All six tests passed for answerability and source-document checks.
 | Q5 | Zipper replacement cost | Replacing a zipper at the repair lab costs 90 NIS. | `he_03_repair_lab.md` | Correct; English question answered from Hebrew source |
 | Q6 | Purchase price of the Ridgeline Aravah 2 tent | I do not have enough information in the supplied documents to answer that. | No sources returned | Correct abstention |
 
-## 4. Decision log
+## 5. Decision log
 
 - **Embedding model - Bilingual Retrieval** I chose dicta-il/neodictabert-bilingual-embed because it is developed by DICTA (Israel Center for Text Analysis) and is based on NeoDictaBERT-bilingual, which supports both Hebrew and English. The embedding model is fine-tuned for semantic retrieval, making it suitable for a task where customer questions and supporting documents may use different languages.
 Another reason for choosing this model was the ability to pin a specific model revision in the implementation. I used a fixed revision so that the same model version is used during indexing and query-time retrieval, maintaining consistency between document and query embeddings.
@@ -157,7 +183,7 @@ During testing, English questions successfully retrieved relevant information fr
 
 - **Failed experiment — Fixed top-five retrieval:** Initially, I used FAISS to retrieve only the top five passages based on vector similarity. During testing, I found that the correct standard-delivery passage was ranked sixth, just outside the retrieval limit. As a result, the relevant evidence was not passed to the answer-generation stage, even though it was present in the knowledge base. This showed me that relying only on the initial similarity ranking could miss relevant passages, particularly with cross-language queries. I addressed this by increasing candidate retrieval to 10 and introducing a Gemini-based relevance-selection stage that selects up to five passages before answer generation.
 
-## 5. Limitations
+## 6. Limitations
 
 - The evaluation set contains only six predefined questions, with five answerable questions. More varied questions are needed to evaluate performance beyond this small benchmark.
 - The reranking evaluation uses expected document names rather than manually labelled relevant chunk IDs. A passage-level benchmark would give a stronger measure of relevance.
@@ -166,7 +192,7 @@ During testing, English questions successfully retrieved relevant information fr
 - The document collection is small. Retrieval behavior on a larger knowledge base has not been tested.
 - Hybrid dense and keyword retrieval could be explored for exact product names, model identifiers, and policy terms.
 
-## 6. Time spent
+## 7. Time spent
 
 Approximately **21 hours**
 This includes implementation, debugging, bilingual API testing, retrieval/reranking evaluation, and documentation.
