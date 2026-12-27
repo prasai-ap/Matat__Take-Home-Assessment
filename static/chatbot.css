@@ -1,0 +1,256 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #202820;
+    background: #f4f5f0;
+}
+
+.demo-page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 150px 28px;
+}
+
+.demo-label {
+    color: #71805c;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+}
+
+.demo-page h1 {
+    max-width: 650px;
+    font-family: Georgia, serif;
+    font-size: clamp(38px, 6vw, 64px);
+    line-height: 1.08;
+    font-weight: 500;
+    margin: 0 0 22px;
+}
+
+.demo-page p {
+    max-width: 540px;
+    color: #687066;
+    font-size: 17px;
+    line-height: 1.7;
+}
+
+.demo-hint {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 34px;
+    color: #687066;
+    font-size: 13px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #7d9a55;
+}
+
+/* Floating chat launcher */
+#tavor-chat-launcher {
+    position: fixed;
+    right: 26px;
+    bottom: 24px;
+    width: 62px;
+    height: 62px;
+    border: 0;
+    border-radius: 50%;
+    background: #263b2b;
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+    box-shadow: 0 8px 25px #0003;
+    z-index: 9999;
+}
+
+#tavor-chat-launcher:hover {
+    background: #38533d;
+}
+
+/* Chat window */
+#tavor-chat-window {
+    position: fixed;
+    right: 26px;
+    bottom: 100px;
+    width: 370px;
+    height: 540px;
+    max-height: calc(100vh - 125px);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 12px 45px #0002;
+    z-index: 9998;
+}
+
+#tavor-chat-window.open {
+    display: flex;
+}
+
+.tavor-chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px;
+    color: white;
+    background: #263b2b;
+}
+
+.tavor-chat-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.tavor-chat-avatar {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #ffffff20;
+    font-size: 19px;
+}
+
+.tavor-chat-title {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.tavor-chat-status {
+    margin-top: 4px;
+    color: #d3e0d0;
+    font-size: 11px;
+}
+
+#tavor-chat-close {
+    border: 0;
+    background: transparent;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.tavor-chat-welcome {
+    padding: 15px 16px;
+    background: #f5f6f2;
+    color: #596354;
+    font-size: 13px;
+    line-height: 1.5;
+    border-bottom: 1px solid #e9ece6;
+}
+
+#tavor-chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.tavor-message {
+    max-width: 88%;
+    padding: 11px 13px;
+    border-radius: 13px;
+    font-size: 13px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.tavor-message.bot {
+    align-self: flex-start;
+    color: #303a30;
+    background: #f0f2ed;
+    border-bottom-left-radius: 4px;
+}
+
+.tavor-message.user {
+    align-self: flex-end;
+    color: white;
+    background: #354e38;
+    border-bottom-right-radius: 4px;
+}
+
+.tavor-sources {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px solid #dce2d8;
+    color: #66715f;
+    font-size: 11px;
+}
+
+.tavor-sources strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.tavor-sources div {
+    overflow-wrap: anywhere;
+}
+
+.tavor-chat-input-area {
+    display: flex;
+    gap: 8px;
+    padding: 13px;
+    border-top: 1px solid #e9ece6;
+}
+
+#tavor-chat-input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #dfe4dc;
+    border-radius: 10px;
+    outline: none;
+    font-size: 13px;
+}
+
+#tavor-chat-input:focus {
+    border-color: #718b6c;
+}
+
+#tavor-chat-send {
+    width: 44px;
+    border: 0;
+    border-radius: 10px;
+    background: #263b2b;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+#tavor-chat-send:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+    #tavor-chat-window {
+        right: 10px;
+        bottom: 86px;
+        width: calc(100vw - 20px);
+        height: min(540px, calc(100vh - 105px));
+    }
+
+    #tavor-chat-launcher {
+        right: 17px;
+        bottom: 16px;
+    }
+
+    .demo-page {
+        padding: 100px 22px;
+    }
+}
