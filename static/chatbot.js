@@ -68,30 +68,13 @@ document.addEventListener("DOMContentLoaded", () => {
         chat.classList.remove("open");
     });
 
-    function addMessage(text, sender, sources = []) {
+    function addMessage(text, sender) {
         const message = document.createElement("div");
         message.className = `tavor-message ${sender}`;
         message.textContent = text;
 
         // Support right-to-left Hebrew messages.
         message.dir = /[\u0590-\u05FF]/.test(text) ? "rtl" : "auto";
-
-        if (sources.length > 0) {
-            const sourceBox = document.createElement("div");
-            sourceBox.className = "tavor-sources";
-
-            const heading = document.createElement("strong");
-            heading.textContent = "Sources";
-            sourceBox.appendChild(heading);
-
-            sources.forEach(source => {
-                const item = document.createElement("div");
-                item.textContent = source.document;
-                sourceBox.appendChild(item);
-            });
-
-            message.appendChild(sourceBox);
-        }
 
         messages.appendChild(message);
         messages.scrollTop = messages.scrollHeight;
@@ -132,11 +115,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             loading.remove();
 
-            addMessage(
-                data.answer,
-                "bot",
-                data.sources || []
-            );
+            addMessage(data.answer, "bot");
 
         } catch (error) {
             loading.remove();
